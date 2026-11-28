@@ -1,0 +1,82 @@
+---
+- name: Upgrade only AdGuard with volume backup DNS verification and rollback
+  hosts: townhaus_caddy
+  gather_facts: false
+  vars:
+    adguard_upgrade_confirm: false
+    adguard_upgrade_action: upgrade
+    adguard_upgrade_backup_root: /var/backups/adguard
+    adguard_upgrade_backup: ""
+    adguard_upgrade_local_name: groovenet.home.arpa
+    adguard_upgrade_local_answer: "{{ adguard_dns_answer }}"
+    adguard_upgrade_target_image: >-
+      {{ (lookup('ansible.builtin.file', playbook_dir ~ '/../../docker-compose.yml') | from_yaml)['services']['adguardhome']['image'] }}
+  tasks:
+    - name: Require an explicit maintenance request except in check mode
+      ansible.builtin.assert:
+        that:
+          - adguard_upgrade_action in ['upgrade', 'rollback']
+          - ansible_check_mode or adguard_upgrade_confirm | bool
+          - adguard_upgrade_action != 'rollback' or (not ansible_check_mode and adguard_upgrade_backup | length > 0)
+        fail_msg: >-
+          Run --check for a read-only upgrade plan. Apply during a maintenance
+          window with -e adguard_upgrade_confirm=true. Rollback additionally
+          requires -e adguard_upgrade_backup=/var/backups/adguard/<recovery-point>.
+
+    - name: Resolve AdGuard API credentials on the controller
+      ansible.builtin.command:
+        argv: [op, read, "{{ item }}"]
+      delegate_to: localhost
+      become: false
+      vars:
+        ansible_python_interpreter: "{{ ansible_playbook_python }}"
+        # Avoid evaluating a host's sudo-password lookup on the controller.
+        ansible_become_password: ""
+      loop:
+        - "{{ adguard_user_ref }}"
+        - "{{ adguard_pass_ref }}"
+      register: adguard_upgrade_credentials
+      changed_when: false
+      check_mode: false
+      no_log: true
+
+    - name: Run the targeted upgrade plan or maintenance workflow
+      ansible.builtin.script:
+        cmd: >-
+          ../files/upgrade-adguard.py
+          --app-dir {{ townhaus_caddy_app_dir | quote }}
+          --target-image {{ adguard_upgrade_target_image | quote }}
+          --backup-root {{ adguard_upgrade_backup_root | quote }}
+          --mode {{ ('plan' if ansible_check_mode else adguard_upgrade_action) | quote }}
+          --api-port {{ adguard_admin_port | default(3080) | int }}
+          --dns-port {{ townhaus_caddy_env.ADGUARD_DNS_PORT | default(53) | int }}
+          --local-name {{ adguard_upgrade_local_name | quote }}
+          --local-answer {{ adguard_upgrade_local_answer | quote }}
+          {{ ('--backup ' ~ (adguard_upgrade_backup | quote)) if adguard_upgrade_action == 'rollback' else '' }}
+        executable: python3
+      environment:
+        ADGUARD_UPGRADE_USER: "{{ adguard_upgrade_credentials.results[0].stdout }}"
+        ADGUARD_UPGRADE_PASSWORD: "{{ adguard_upgrade_credentials.results[1].stdout }}"
+      become: true
+      register: adguard_upgrade_result
+      check_mode: false
+      changed_when: >-
+        not ansible_check_mode and
+        ('CHANGED:' in adguard_upgrade_result.stdout or
+         adguard_upgrade_action == 'rollback')
+      failed_when: false
+      no_log: true
+
+    # The script emits only operational status; credentials and raw API/Docker
+    # output are never printed, including on error.
+    - name: Report AdGuard maintenance results
+      ansible.builtin.debug:
+        msg: "{{ (adguard_upgrade_result.stdout_lines | default([])) + (adguard_upgrade_result.stderr_lines | default([])) }}"
+
+    - name: Require successful AdGuard maintenance
+      ansible.builtin.assert:
+        that:
+          - adguard_upgrade_result.rc == 0
+        fail_msg: >-
+          AdGuard maintenance failed. Read the status above and the reported
+          recovery directory. A failed automatic rollback requires manual recovery.
