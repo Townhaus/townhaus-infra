@@ -50,6 +50,7 @@ syntax-check:
     ansible-playbook --syntax-check -i ansible/inventory.ini.example ansible/deploy-vinyl-live.yml
     ansible-playbook --syntax-check -i ansible/inventory.ini.example ansible/playbooks/beelink.yml
     ansible-playbook --syntax-check -i ansible/inventory.ini.example ansible/playbooks/groovenet_backup_disk.yml
+    ansible-playbook --syntax-check -i ansible/inventory.ini.example ansible/playbooks/upgrade_adguard.yml
     ansible-playbook --syntax-check -i ansible/inventory.ini.example ansible/playbooks/beszel_systems.yml
     ansible-playbook --syntax-check -i ansible/inventory.ini.example ansible/playbooks/aswitch.yml
     ansible-playbook --syntax-check -i ansible/inventory.ini.example ansible/playbooks/aswitch_airplay.yml
@@ -71,6 +72,7 @@ check:
     just lint
     just test-groovenet-deploy
     just test-groovenet-backup-disk
+    just test-adguard-upgrade
     just test-opnsense-beszel
     just test-shairport-dac-wake
     git diff --check
@@ -94,6 +96,20 @@ test-groovenet-deploy:
 # Exercise local backup mount guards offline, without formatting or writing disks.
 test-groovenet-backup-disk:
     python3 scripts/test-groovenet-backup-disk.py
+
+# Exercise AdGuard upgrade and rollback offline with fake Docker and DNS.
+test-adguard-upgrade:
+    python3 scripts/test-adguard-upgrade.py
+
+# Plan with --check; apply only during an explicitly confirmed maintenance window.
+[positional-arguments]
+upgrade-adguard *args:
+    ansible-playbook ansible/playbooks/upgrade_adguard.yml "$@"
+
+# Restore both AdGuard volumes and the old image from a saved recovery point.
+[positional-arguments]
+rollback-adguard backup *args:
+    ansible-playbook ansible/playbooks/upgrade_adguard.yml -e adguard_upgrade_action=rollback -e 'adguard_upgrade_backup={{backup}}' "$@"
 
 # Test the Shairport DAC wake hook without MQTT, ALSA or a Pi.
 test-shairport-dac-wake:

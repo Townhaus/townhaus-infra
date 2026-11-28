@@ -11,6 +11,7 @@ on:
       - "docs/**"
       - "scripts/check-markdown-links.py"
       - "scripts/test-groovenet-deploy.py"
+      - "scripts/test-adguard-upgrade.py"
       - "scripts/test-opnsense-beszel.py"
       - "scripts/test-shairport-dac-wake.py"
       - ".github/fixtures/**"
@@ -28,6 +29,7 @@ on:
       - "docs/**"
       - "scripts/check-markdown-links.py"
       - "scripts/test-groovenet-deploy.py"
+      - "scripts/test-adguard-upgrade.py"
       - "scripts/test-opnsense-beszel.py"
       - "scripts/test-shairport-dac-wake.py"
       - ".github/fixtures/**"
@@ -61,6 +63,9 @@ jobs:
       - name: Test GrooveNET deployment preservation
         run: python scripts/test-groovenet-deploy.py
 
+      - name: Test AdGuard upgrade and rollback offline
+        run: python scripts/test-adguard-upgrade.py
+
       - name: Test Shairport DAC wake hook
         run: python scripts/test-shairport-dac-wake.py
 
@@ -75,6 +80,7 @@ jobs:
           ansible-playbook --syntax-check -i ansible/inventory.ini.example ansible/deploy-now-playing.yml
           ansible-playbook --syntax-check -i ansible/inventory.ini.example ansible/deploy-vinyl-live.yml
           ansible-playbook --syntax-check -i ansible/inventory.ini.example ansible/playbooks/beelink.yml
+          ansible-playbook --syntax-check -i ansible/inventory.ini.example ansible/playbooks/upgrade_adguard.yml
           ansible-playbook --syntax-check -i ansible/inventory.ini.example ansible/playbooks/beszel_systems.yml
           ansible-playbook --syntax-check -i ansible/inventory.ini.example ansible/playbooks/docker_image_prune.yml
           ansible-playbook --syntax-check -i ansible/inventory.ini.example ansible/playbooks/aswitch.yml
