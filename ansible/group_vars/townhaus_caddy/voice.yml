@@ -1,0 +1,3 @@
+---
+# Enable Whisper in the stack and resume its Uptime Kuma monitor.
+townhaus_caddy_whisper_enabled: false

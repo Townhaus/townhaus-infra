@@ -79,7 +79,10 @@ uptime_kuma_monitors:
     type: ping
     hostname: aswitch.host.home.arpa
   - name: pi-cam
-    url: http://pi-cam.host.home.arpa:5005/gui/index.html
+    # Shairport Sync advertises Lounge Room Audio on this AirPlay TCP port.
+    type: port
+    hostname: pi-cam.host.home.arpa
+    port: 7000
   - name: Vinyl Live
     # Checks the public listener's health endpoint, which proxies to the
     # controller and fails if the audio service is unavailable.

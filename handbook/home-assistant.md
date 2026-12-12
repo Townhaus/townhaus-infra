@@ -1,12 +1,12 @@
 # Home Assistant & IoT
 
-Home Assistant runs on a dedicated AWOW AK41 mini PC on the home LAN. Caddy on Beelink forwards browser requests to it. Beelink also runs local speech-to-text and text-to-speech services that Home Assistant can call directly.
+Home Assistant runs on a dedicated AWOW AK41 mini PC on the home LAN. Caddy on Beelink forwards browser requests to it. Beelink runs Piper for local text-to-speech and can run Whisper for local speech-to-text on demand.
 
 ```mermaid
 flowchart TD
     Browser["Browser or app"] --> Caddy["Caddy · Beelink"]
     Caddy --> HA["Home Assistant · separate host"]
-    HA <-->|"Wyoming"| Whisper["Whisper · speech to text"]
+    HA <-->|"Wyoming"| Whisper["Whisper · opt-in speech to text"]
     HA <-->|"Wyoming"| Piper["Piper · text to speech"]
     HA <-->|"status and controls"| MQTT["MQTT"]
     MQTT <--> Pis["Raspberry Pi audio devices"]
