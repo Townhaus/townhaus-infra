@@ -1,0 +1,46 @@
+[project]
+site_name = "Townhaus"
+site_description = "A visual handbook and journal for the Townhaus home network and homelab."
+docs_dir = "handbook"
+site_dir = "site"
+extra_css = ["stylesheets/handbook.css"]
+nav = [
+  { "Home" = "index.md" },
+  { "Network" = "network.md" },
+  { "Cameras" = "cameras.md" },
+  { "Home Assistant & IoT" = "home-assistant.md" },
+  { "Hardware inventory" = "inventory.md" },
+  { "Connected devices" = "connected-devices.md" },
+  { "Dependencies & recovery" = "recovery.md" },
+  { "Journal" = [
+    "journal/index.md",
+    "journal/2026-12-10.md",
+  ] },
+]
+
+[project.theme]
+features = ["navigation.footer", "navigation.top", "search.highlight"]
+font = false
+
+[project.theme.icon]
+logo = "lucide/house"
+
+[[project.theme.palette]]
+scheme = "default"
+primary = "custom"
+accent = "custom"
+toggle.icon = "lucide/moon"
+toggle.name = "Switch to dark mode"
+
+[[project.theme.palette]]
+scheme = "slate"
+primary = "custom"
+accent = "custom"
+toggle.icon = "lucide/sun"
+toggle.name = "Switch to light mode"
+
+[project.markdown_extensions]
+md_in_html = {}
+pymdownx.superfences.custom_fences = [
+  { name = "mermaid", class = "mermaid", format = "pymdownx.superfences.fence_code_format" },
+]

@@ -2,6 +2,34 @@
 
 Homelab monorepo managing a Caddy reverse proxy stack, Frigate NVR, Raspberry Pi audio services, CamillaDSP, Beszel monitoring, and AdGuard DNS — all deployed via Ansible.
 
+The [Townhaus Handbook](handbook/index.md) maps the home network, devices, and
+services and records how they change over time. From the repository root, use
+[uv](https://docs.astral.sh/uv/) to preview or build the Zensical site:
+
+```sh
+uvx zensical@0.1.6 serve -a 127.0.0.1:8000
+uvx zensical@0.1.6 build --clean
+```
+
+The preview runs at `http://127.0.0.1:8000` and the build writes to `site/`.
+The build uses the pages in `handbook/`. Operational runbooks are in `docs/`.
+Zensical loads Mermaid from a CDN in the browser.
+
+Deploy the handbook to Beelink from the repository root:
+
+```sh
+just deploy-handbook
+```
+
+Open [handbook.home.arpa](https://handbook.home.arpa/) from the home LAN or
+from a Tailscale client using the home subnet route and internal DNS. Clients
+need the same Caddy root certificate they use for the other internal sites.
+The deploy builds the site locally, switches Beelink to the completed build,
+and uses AdGuard credentials from 1Password to manage its DNS rewrite. The
+static files persist on Beelink across reboots and Caddy container updates.
+For content updates after DNS is configured, use
+`just deploy-handbook --skip-tags handbook_dns` to skip the 1Password step.
+
 For a terminal workspace with repo, Caddy, stack operations, and audio tabs,
 see [Townhaus Infra in Herdr](docs/herdr.md).
 

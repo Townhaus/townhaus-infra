@@ -1,0 +1,39 @@
+[data-md-color-scheme="default"] {
+  --md-primary-fg-color: #153e36;
+  --md-accent-fg-color: #08786a;
+  --md-typeset-a-color: #087064;
+  --townhaus-panel: #edf5f0;
+  --townhaus-border: #cbded4;
+}
+
+[data-md-color-scheme="slate"] {
+  --md-primary-fg-color: #153e36;
+  --md-accent-fg-color: #93d8be;
+  --md-typeset-a-color: #93d8be;
+  --townhaus-panel: #1b302e;
+  --townhaus-border: #36504c;
+}
+
+.townhaus-intro {
+  padding: clamp(1.2rem, 4vw, 2rem);
+  border: 1px solid var(--townhaus-border);
+  border-radius: 0.85rem;
+  background: var(--townhaus-panel);
+}
+
+.md-typeset .townhaus-intro h1 {
+  margin: 0 0 0.4rem;
+  color: var(--md-default-fg-color);
+  font-weight: 700;
+  letter-spacing: -0.04em;
+}
+
+.townhaus-intro p {
+  max-width: 55ch;
+  margin: 0;
+}
+
+.md-typeset .mermaid {
+  margin-block: 1rem;
+  overflow-x: auto;
+}

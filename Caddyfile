@@ -35,6 +35,16 @@
 start, start.home.arpa {
 	import common
 	root * /srv/portal
+	file_server {
+		hide .handbook
+	}
+}
+
+handbook.home.arpa {
+	import common
+	@outside not remote_ip 192.168.2.0/24 100.64.0.0/10
+	respond @outside 403
+	root * /srv/portal/.handbook/current
 	file_server
 }
 

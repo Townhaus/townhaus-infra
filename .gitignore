@@ -31,3 +31,6 @@ crash.log
 /backups/
 __pycache__/
 *.pyc
+
+# Generated Zensical handbook.
+/site/
