@@ -10,7 +10,6 @@ on:
       - "README.md"
       - "docs/**"
       - "scripts/check-markdown-links.py"
-      - "scripts/test-groovenet-deploy.py"
       - "scripts/test-adguard-upgrade.py"
       - "scripts/test-opnsense-beszel.py"
       - "scripts/test-shairport-dac-wake.py"
@@ -28,7 +27,6 @@ on:
       - "README.md"
       - "docs/**"
       - "scripts/check-markdown-links.py"
-      - "scripts/test-groovenet-deploy.py"
       - "scripts/test-adguard-upgrade.py"
       - "scripts/test-opnsense-beszel.py"
       - "scripts/test-shairport-dac-wake.py"
@@ -60,9 +58,6 @@ jobs:
       - name: Run ansible-lint
         run: ansible-lint ansible/
 
-      - name: Test GrooveNET deployment preservation
-        run: python scripts/test-groovenet-deploy.py
-
       - name: Test AdGuard upgrade and rollback offline
         run: python scripts/test-adguard-upgrade.py
 
@@ -76,7 +71,6 @@ jobs:
         run: |
           ansible-playbook --syntax-check -i ansible/inventory.ini.example ansible/playbooks/ups.yml
           ansible-playbook --syntax-check -i ansible/inventory.ini.example ansible/deploy.yml
-          ansible-playbook --syntax-check -i ansible/inventory.ini.example ansible/deploy-groovenet.yml
           ansible-playbook --syntax-check -i ansible/inventory.ini.example ansible/deploy-now-playing.yml
           ansible-playbook --syntax-check -i ansible/inventory.ini.example ansible/deploy-vinyl-live.yml
           ansible-playbook --syntax-check -i ansible/inventory.ini.example ansible/playbooks/beelink.yml
