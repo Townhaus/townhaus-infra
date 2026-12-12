@@ -45,7 +45,6 @@ dependencies:
 syntax-check:
     ansible-playbook --syntax-check -i ansible/inventory.ini.example ansible/playbooks/ups.yml
     ansible-playbook --syntax-check -i ansible/inventory.ini.example ansible/deploy.yml
-    ansible-playbook --syntax-check -i ansible/inventory.ini.example ansible/deploy-groovenet.yml
     ansible-playbook --syntax-check -i ansible/inventory.ini.example ansible/deploy-now-playing.yml
     ansible-playbook --syntax-check -i ansible/inventory.ini.example ansible/deploy-handbook.yml
     ansible-playbook --syntax-check -i ansible/inventory.ini.example ansible/deploy-vinyl-live.yml
@@ -71,7 +70,6 @@ syntax-check:
 check:
     just syntax-check
     just lint
-    just test-groovenet-deploy
     just test-groovenet-backup-disk
     just test-adguard-upgrade
     just test-opnsense-beszel
@@ -100,10 +98,6 @@ deploy-handbook *args:
     uvx zensical@0.1.6 build --clean
     COPYFILE_DISABLE=1 tar -czf "$build_dir/handbook.tar.gz" -C site .
     ansible-playbook ansible/deploy-handbook.yml -e "handbook_archive=$build_dir/handbook.tar.gz" "$@"
-
-# Test GrooveNET player preservation without contacting hosts or Docker.
-test-groovenet-deploy:
-    python3 scripts/test-groovenet-deploy.py
 
 # Exercise local backup mount guards offline, without formatting or writing disks.
 test-groovenet-backup-disk:
@@ -135,10 +129,6 @@ test-opnsense-beszel:
 [positional-arguments]
 configure-opnsense-beszel *args:
     ansible-playbook -i ansible/inventory.opnsense.ini ansible/playbooks/opnsense_beszel.yml "$@"
-
-# Deploy the GrooveNET stack to beelink at the pinned tag, or override: `just deploy-groovenet v0.1.5`.
-deploy-groovenet version="":
-    ansible-playbook ansible/deploy-groovenet.yml {{ if version == "" { "" } else { "-e groovenet_image_tag=" + version } }}
 
 # Configure only the local backup disk. Review --check --diff before applying.
 [positional-arguments]

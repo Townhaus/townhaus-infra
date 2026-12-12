@@ -170,7 +170,6 @@ translates AirPlay volume changes into relative preamp IR commands; see
 │   ├── inventory.ini           # gitignored — copy from inventory.ini.example
 │   ├── requirements.yml        # ansible-galaxy collections
 │   ├── deploy.yml              # beelink Docker stack playbook
-│   ├── deploy-groovenet.yml    # GrooveNET stack playbook (tag-pinned GHCR images)
 │   ├── group_vars/
 │   │   ├── all/main.yml        # shared vars (versions, ports, MQTT)
 │   │   ├── aswitch.yml         # aswitch-specific vars
@@ -309,10 +308,6 @@ just deploy
 # Deploy the PVR Analog display from the latest main
 just deploy-now-playing
 
-# Deploy the GrooveNET stack at the pinned tag (see "GrooveNET stack" below)
-just deploy-groovenet
-just deploy-groovenet vX.Y.Z   # one-off tag override
-
 # Validate playbook syntax and the working diff
 just check
 ```
@@ -382,39 +377,10 @@ certificate trust, and operational commands.
 GrooveNET runs as its own Compose stack in `/srv/docker/groovenet`, separate
 from the Caddy stack above. The Caddy stack only *attaches* to GrooveNET's
 network (`dj-playlist_default`) to reverse-proxy `https://groovenet` to the
-`webapp` container — it does not manage GrooveNET's containers.
+`webapp` name (held by GrooveNET's in-stack proxy) — it does not manage GrooveNET's containers.
 
-`ansible/deploy-groovenet.yml` deploys pre-built GHCR images pinned to an image
-tag, so the box never needs a clone of the GrooveNET repo. On the control
-machine it shallow-clones the configured source ref (by default `main`) of
-[`Public-Vinyl-Radio/groovenet`](https://github.com/Public-Vinyl-Radio/groovenet),
-renders `.env` from 1Password with the repo's own
-`scripts/render-env.sh`, copies the compose files + `.env` to the box, then runs
-the same ordered sequence as the repo's `deploy-prod.sh`: pull → start
-`db`/`redis` → wait for Postgres → run migrations → `up -d`.
-
-Pin the version in `ansible/group_vars/townhaus_caddy/groovenet.yml`:
-
-```yaml
-groovenet_image_tag: vX.Y.Z   # a published GHCR image tag
-# Optional: use a specific Git ref for the Compose files and .env.tpl.
-groovenet_source_ref: main
-```
-
-Then deploy:
-
-```bash
-just deploy-groovenet          # uses the pinned groovenet_image_tag
-just deploy-groovenet vX.Y.Z   # one-off override without editing group_vars
-```
-
-**Requirements:** on the control machine, `op` must be signed in (`op whoami`)
-and you need SSH access to the GrooveNET repo. All GrooveNET secrets live in the
-`Homelab` vault's `groovenet` item, referenced by the repo's `.env.tpl`.
-
-This is a drop-in replacement for running `just deploy vX.Y.Z` from the
-GrooveNET repo. It reuses the existing data volumes in place, so it's a
-mechanism swap, not a fresh install.
+Deploy it from the GrooveNET repository with `just deploy` or `just deploy-pick`;
+see [GrooveNET operations](docs/groovenet.md).
 
 ## Dotfiles
 
