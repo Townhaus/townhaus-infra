@@ -16,6 +16,7 @@ adguard_dns_answer: "192.168.1.x"
 adguard_dns_rewrites:
   - domain: start
   - domain: start.home.arpa
+  - domain: handbook.home.arpa
   - domain: adguard
   - domain: adguard.home.arpa
   - domain: immich

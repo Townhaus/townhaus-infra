@@ -47,6 +47,7 @@ syntax-check:
     ansible-playbook --syntax-check -i ansible/inventory.ini.example ansible/deploy.yml
     ansible-playbook --syntax-check -i ansible/inventory.ini.example ansible/deploy-groovenet.yml
     ansible-playbook --syntax-check -i ansible/inventory.ini.example ansible/deploy-now-playing.yml
+    ansible-playbook --syntax-check -i ansible/inventory.ini.example ansible/deploy-handbook.yml
     ansible-playbook --syntax-check -i ansible/inventory.ini.example ansible/deploy-vinyl-live.yml
     ansible-playbook --syntax-check -i ansible/inventory.ini.example ansible/playbooks/beelink.yml
     ansible-playbook --syntax-check -i ansible/inventory.ini.example ansible/playbooks/groovenet_backup_disk.yml
@@ -88,6 +89,17 @@ lint-fix:
 # Deploy the Docker Compose stack to beelink.
 deploy-stack:
     ansible-playbook ansible/deploy.yml --ask-become-pass
+
+# Build and publish the handbook to the internal Caddy site.
+[positional-arguments]
+deploy-handbook *args:
+    #!/usr/bin/env bash
+    set -euo pipefail
+    build_dir=$(mktemp -d)
+    trap 'rm -rf -- "$build_dir"' EXIT
+    uvx zensical@0.1.6 build --clean
+    COPYFILE_DISABLE=1 tar -czf "$build_dir/handbook.tar.gz" -C site .
+    ansible-playbook ansible/deploy-handbook.yml -e "handbook_archive=$build_dir/handbook.tar.gz" "$@"
 
 # Test GrooveNET player preservation without contacting hosts or Docker.
 test-groovenet-deploy:

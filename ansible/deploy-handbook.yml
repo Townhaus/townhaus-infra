@@ -1,0 +1,117 @@
+---
+- name: Deploy the Townhaus Handbook
+  hosts: townhaus_caddy
+  gather_facts: false
+  become: false
+  vars:
+    # Deployment uses the stack owner and the existing Docker group membership.
+    ansible_become_password: ""
+    handbook_root: "{{ townhaus_caddy_app_dir }}/services/portal/.handbook"
+    handbook_caddyfile: "{{ lookup('ansible.builtin.file', playbook_dir ~ '/../Caddyfile', rstrip=false) }}"
+
+  tasks:
+    - name: Publish the handbook and reload Caddy
+      when: not ansible_check_mode
+      block:
+        - name: Validate the proposed Caddyfile in the running container
+          ansible.builtin.command:
+            argv: [docker, exec, -i, caddy, caddy, adapt, --config, "-", --adapter, caddyfile, --validate]
+            stdin: "{{ handbook_caddyfile }}"
+            stdin_add_newline: false
+          changed_when: false
+
+        - name: Ensure the handbook release directory exists in the portal mount
+          ansible.builtin.file:
+            path: "{{ handbook_root }}"
+            state: directory
+            mode: "0755"
+
+        - name: Create a temporary upload directory on Beelink
+          ansible.builtin.tempfile:
+            state: directory
+            prefix: townhaus-handbook-upload.
+          register: handbook_upload
+
+        - name: Upload the built site
+          ansible.builtin.copy:
+            src: "{{ handbook_archive }}"
+            dest: "{{ handbook_upload.path }}/site.tar.gz"
+            mode: "0600"
+
+        - name: Activate the complete site and retain the previous release
+          ansible.builtin.shell:
+            executable: /bin/bash
+            cmd: |
+              set -euo pipefail
+              exec 9>.deploy.lock
+              flock -x 9
+              previous=$(readlink current || true)
+              release=$(mktemp -d release.XXXXXXXX)
+              trap 'rm -rf -- "$release"' EXIT
+              tar -xzf {{ (handbook_upload.path ~ '/site.tar.gz') | quote }} -C "$release"
+              test -s "$release/index.html"
+              test -s "$release/search.json"
+              chmod 0755 "$release"
+              ln -s "$release" "$release/activate"
+              mv -Tf -- "$release/activate" current
+              trap - EXIT
+              for candidate in release.????????; do
+                if [[ "$candidate" != "$release" && "$candidate" != "$previous" ]]; then
+                  rm -rf -- "$candidate"
+                fi
+              done
+          args:
+            chdir: "{{ handbook_root }}"
+          changed_when: true
+
+        - name: Read the current host Caddyfile
+          ansible.builtin.slurp:
+            src: "{{ townhaus_caddy_app_dir }}/Caddyfile"
+          register: handbook_previous_caddyfile
+
+        - name: Install the validated route and reload Caddy
+          block:
+            # The container bind-mounts this file. Write through the existing inode.
+            - name: Update the Caddyfile through its existing bind mount
+              ansible.builtin.command:
+                argv: [tee, "{{ townhaus_caddy_app_dir }}/Caddyfile"]
+                stdin: "{{ handbook_caddyfile }}"
+                stdin_add_newline: false
+              changed_when: true
+              when: (handbook_previous_caddyfile.content | b64decode) != handbook_caddyfile
+
+            - name: Reload the running Caddy configuration
+              ansible.builtin.command:
+                argv: [docker, exec, caddy, caddy, reload, --config, /etc/caddy/Caddyfile, --adapter, caddyfile]
+              changed_when: false
+
+          rescue:
+            - name: Restore the prior Caddyfile through the bind mount
+              ansible.builtin.command:
+                argv: [tee, "{{ townhaus_caddy_app_dir }}/Caddyfile"]
+                stdin: "{{ handbook_previous_caddyfile.content | b64decode }}"
+                stdin_add_newline: false
+              changed_when: true
+
+            - name: Report the failed Caddy reload
+              ansible.builtin.fail:
+                msg: The handbook route could not be loaded. The prior Caddyfile was restored.
+
+      always:
+        - name: Remove the temporary upload from Beelink
+          ansible.builtin.file:
+            path: "{{ handbook_upload.path }}"
+            state: absent
+          when: handbook_upload.path is defined
+
+    - name: Apply the handbook's internal DNS rewrite
+      ansible.builtin.include_role:
+        name: adguard_dns
+        apply:
+          tags: [handbook_dns]
+      vars:
+        adguard_dns_rewrites:
+          - domain: handbook.home.arpa
+        adguard_dns_settings: {}
+      when: not ansible_check_mode
+      tags: [handbook_dns]
