@@ -148,6 +148,8 @@
     - Restart AirPlay 2 timing service
 
 - name: Install AirPlay 2 Shairport Sync configuration
+  vars:
+    shairport_config_is_airplay2: true
   ansible.builtin.template:
     src: shairport-sync.conf.j2
     dest: "{{ shairport_airplay2_config_path }}"

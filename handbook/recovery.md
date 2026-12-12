@@ -10,7 +10,7 @@ flowchart TD
     AUI["Home Assistant in a browser"] --> DNS
     AUI --> Caddy["Caddy · internal HTTPS"]
     Caddy --> HA["Home Assistant host"]
-    HA --> Voice["Whisper and Piper · local voice"]
+    HA --> Voice["Piper and opt-in Whisper · local voice"]
     HA --> MQTT["MQTT broker · Home Assistant host"]
     Audio["Audio Pis · MQTT features"] --> MQTT
     Frigate["Frigate recorder"] --> Camera["Camera streams"]

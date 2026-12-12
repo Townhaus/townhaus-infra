@@ -315,6 +315,14 @@
           changed_when: true
           failed_when: false
 
+    - name: Stop Wyoming Whisper when disabled
+      ansible.builtin.command:
+        argv: [docker, compose, -p, "{{ townhaus_caddy_compose_project_name }}", --profile, whisper, stop, wyoming-whisper]
+        chdir: "{{ townhaus_caddy_app_dir }}"
+      register: townhaus_caddy_whisper_stop
+      changed_when: "'Stopped' in townhaus_caddy_whisper_stop.stderr"
+      when: not (townhaus_caddy_whisper_enabled | bool)
+
     - name: Pull updated images
       ansible.builtin.command:
         argv:
@@ -323,6 +331,8 @@
           - pull
       args:
         chdir: "{{ townhaus_caddy_app_dir }}"
+      environment:
+        COMPOSE_PROFILES: "{{ 'whisper' if townhaus_caddy_whisper_enabled | bool else '' }}"
       register: townhaus_caddy_pull_result
       changed_when: "'Downloaded newer image' in townhaus_caddy_pull_result.stdout or 'Pull complete' in townhaus_caddy_pull_result.stdout"
       when: townhaus_caddy_pull_images | bool
@@ -351,6 +361,8 @@
           - -d
       args:
         chdir: "{{ townhaus_caddy_app_dir }}"
+      environment:
+        COMPOSE_PROFILES: "{{ 'whisper' if townhaus_caddy_whisper_enabled | bool else '' }}"
       register: townhaus_caddy_up_result
       changed_when: >
         'Creating' in townhaus_caddy_up_result.stdout or

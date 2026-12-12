@@ -45,6 +45,8 @@ the signal level. The optional MPRIS-to-MQTT bridge is enabled
 on aswitch and publishes track metadata and binary cover art under the existing
 `aswitch/shairport/{title,artist,album,genre,cover}` topics. Shairport's own MQTT
 client continues to publish playback events and status.
+Aswitch requests classic track metadata from OwnTone 29.3 over AirPlay 2
+using `shairport_airplay2_get_plist_metadata: "no"`.
 
 aswitch uses Ethernet at `aswitch.host.home.arpa` (`192.168.2.176`) through the
 Wi-Fi extender's Ethernet port. The wired NetworkManager connection starts automatically. Keep this DHCP

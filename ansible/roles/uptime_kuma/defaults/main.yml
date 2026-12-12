@@ -6,6 +6,7 @@ uptime_kuma_voice_monitors:
     type: port
     hostname: wyoming-whisper
     port: 10300
+    paused: "{{ not (townhaus_caddy_whisper_enabled | default(false) | bool) }}"
   - name: Wyoming Piper
     type: port
     hostname: wyoming-piper

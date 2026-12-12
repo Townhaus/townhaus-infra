@@ -54,4 +54,7 @@ sessioncontrol = {
 {% endif %}
 diagnostics = {
   log_verbosity = {{ shairport_log_verbosity | default(1) }};
+{% if shairport_config_is_airplay2 | default(false) and shairport_airplay2_get_plist_metadata is defined %}
+  get_plist_metadata = "{{ shairport_airplay2_get_plist_metadata }}";
+{% endif %}
 };

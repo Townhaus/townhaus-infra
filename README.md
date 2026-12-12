@@ -54,7 +54,7 @@ Native firewall monitoring is an opt-in, separate playbook: see
 | AdGuard Home | `https://adguard` | DNS server and ad blocker |
 | Immich | `https://immich` | Photo library |
 | Frigate | `https://frigate` | NVR / camera |
-| Wyoming Whisper | `beelink.local:10300` (TCP) | Local speech-to-text for Home Assistant |
+| Wyoming Whisper | `beelink.local:10300` (TCP, opt-in) | Local speech-to-text for Home Assistant |
 | Wyoming Piper | `beelink.local:10200` (TCP) | Local text-to-speech for Home Assistant |
 | Groovenet | `https://groovenet` | Music streaming |
 | Home Assistant | `https://ha` | Home automation |
