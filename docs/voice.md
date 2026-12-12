@@ -1,22 +1,20 @@
 # Home Assistant voice
 
-Beelink runs two local speech services in the root Docker Compose stack:
+The root Docker Compose stack runs Piper by default. Whisper is disabled by
+default and keeps its downloaded models on Beelink.
 
-| Service | Image release | LAN TCP port | Persistent model directory |
-|---|---|---|---|
-| `wyoming-whisper` | `rhasspy/wyoming-whisper:3.8.1` | 10300 | `/srv/storage/wyoming/whisper` |
-| `wyoming-piper` | `rhasspy/wyoming-piper:2.5.3` | 10200 | `/srv/storage/wyoming/piper` |
+| Service | LAN TCP port | Persistent model directory |
+|---|---|---|
+| `wyoming-whisper` | 10300 (opt-in) | `/srv/storage/wyoming/whisper` |
+| `wyoming-piper` | 10200 | `/srv/storage/wyoming/piper` |
 
-Both image references in `docker-compose.yml` include immutable multi-platform
-manifest digests, verified against Docker Hub on 2026-11-16. These are the
-stable [Whisper 3.8.1](https://github.com/OHF-Voice/wyoming-faster-whisper/releases/tag/v3.8.1)
-and [Piper 2.5.3](https://github.com/OHF-Voice/wyoming-piper/releases/tag/v2.5.3)
-releases. Piper uses the standard Piper image, without the larger OmniVoice backend.
+Both image references in `docker-compose.yml` are pinned by digest. Piper uses
+the standard Piper image.
 
 Wyoming uses raw TCP, with no Caddy route or TLS. The published ports listen on
 the host's interfaces; keep them on trusted networks and do not forward them
 through the internet router. Home Assistant at `192.168.2.91` must be able to
-reach Beelink on both ports.
+reach Beelink on the port for each service it uses.
 
 ## Models and resource limits
 
@@ -40,6 +38,16 @@ across container recreation, restart unless stopped, and rotate container logs.
 Memory limits bound these services' RAM usage; they do not reserve RAM or CPU
 for the rest of the stack.
 
+## Enable Whisper
+
+Set `townhaus_caddy_whisper_enabled: true` in
+`ansible/group_vars/townhaus_caddy/voice.yml` and run the deploy and monitor
+commands below. Set it back to `false` and rerun both commands to stop Whisper
+and pause its monitor.
+
+For a one-off run, use `docker compose up -d wyoming-whisper` from
+`/srv/docker/townhaus-caddy` on Beelink. The next disabled stack deploy stops it.
+
 ## Deploy and monitor
 
 From the repo checkout on the control machine:
@@ -50,15 +58,15 @@ just configure-uptime-kuma
 ```
 
 `deploy-stack` creates the model directories, copies the root Compose file,
-pulls images, and starts the stack. It uses the stack's existing inventory and
-1Password prerequisites; voice needs no new secrets or environment variables.
-It also reconciles the other services in the root stack. No separate voice
-playbook or host-role deployment is needed.
+stops any existing Whisper container when disabled, pulls images, and starts
+the stack. The voice services use the same inventory and 1Password configuration
+as the rest of the stack.
 
 The Kuma role appends **Wyoming Whisper** and **Wyoming Piper** TCP monitors to
 the existing inventory monitors, using Docker service names on the shared
-network. They test TCP availability, as does each container's Compose
-healthcheck (the images define none of their own). Existing local vars need no edits.
+network. The role pauses or resumes Whisper's monitor based on the same setting
+as the stack deploy. The monitors and the containers' Compose healthchecks test
+TCP availability.
 Optionally add those names to the local status page's Beelink `monitorList`
 to display them there; the tracked vars example shows this. To customize or
 disable the appended monitors, override `uptime_kuma_voice_monitors` in your
@@ -68,7 +76,7 @@ to remove monitors already created).
 ## Connect Home Assistant
 
 On the separate Home Assistant host, open **Settings → Devices & services →
-Add integration → Wyoming Protocol**. Add each service separately:
+Add integration → Wyoming Protocol**. Add each service you intend to use:
 
 | Service | Host | Port |
 |---|---|---|
@@ -82,13 +90,14 @@ does not change that host.
 
 ## Verify and troubleshoot
 
-After deploying, test the published listeners from a LAN client:
+After deploying, test Piper from a LAN client. Run the Whisper checks after
+starting it explicitly.
 
 ```bash
-nc -vz beelink.local 10300
 nc -vz beelink.local 10200
-just logs wyoming-whisper
 just logs wyoming-piper
+nc -vz beelink.local 10300
+just logs wyoming-whisper
 ```
 
 On Beelink, inspect container status, logs, healthcheck output and memory use:

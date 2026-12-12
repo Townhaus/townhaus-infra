@@ -67,6 +67,12 @@ status. The bridge is optional and can be disabled with
 `shairport_mpris_mqtt_bridge_enabled: false` in
 `ansible/group_vars/pi_cam.yml`.
 
+Pi Cam requests classic track metadata from OwnTone 29.3 over AirPlay 2 using
+`shairport_airplay2_get_plist_metadata: "no"`. Apply with
+`just deploy-pi-cam-airplay`, then reconnect GrooveNET to **Lounge Room Audio**
+and verify that Home Assistant updates when the track changes. The deploy
+restarts the receiver when the configuration changes.
+
 Shairport uses `auto` interpolation and sends 44.1 kHz, `S32_LE` audio directly
 to `plughw:CARD=ZD3,DEV=0`. The ZD3 controls volume.
 

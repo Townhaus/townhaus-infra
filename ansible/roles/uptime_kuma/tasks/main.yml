@@ -81,6 +81,19 @@
     label: "{{ item.name }}"
   no_log: true
 
+- name: Set pause state for voice monitors
+  lucasheld.uptime_kuma.monitor:
+    api_url: "{{ uptime_kuma_api_url }}"
+    api_username: "{{ uptime_kuma_user }}"
+    api_password: "{{ uptime_kuma_pass }}"
+    name: "{{ item.name }}"
+    state: "{{ 'paused' if item.paused | bool else 'resumed' }}"
+  delegate_to: localhost
+  loop: "{{ uptime_kuma_voice_monitors | selectattr('paused', 'defined') | list }}"
+  loop_control:
+    label: "{{ item.name }}"
+  no_log: true
+
 - name: Ensure status page exists
   # Resolve monitor names only after the monitor reconciliation above. This
   # lets a status page refer to a monitor introduced in the same playbook run.

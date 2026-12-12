@@ -72,6 +72,8 @@ airplay_display_name: Lounge Room Audio
 shairport_airplay2_enabled: true
 shairport_airplay2_version: "5.6"
 shairport_airplay2_nqptp_version: "1.2.9"
+# OwnTone 29.3 sends track details when the receiver advertises classic metadata.
+shairport_airplay2_get_plist_metadata: "no"
 shairport_log_verbosity: 1
 
 shairport_name: "{{ airplay_display_name }}"
