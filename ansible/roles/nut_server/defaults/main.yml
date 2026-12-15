@@ -6,3 +6,4 @@ nut_server_product_id: "0501"
 nut_server_description: CyberPower UPS
 nut_server_listen_address: "192.168.2.151"
 nut_server_port: 3493
+nut_server_address_wait_timeout: 90
