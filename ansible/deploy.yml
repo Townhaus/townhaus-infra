@@ -107,6 +107,53 @@
       ansible.builtin.set_fact:
         townhaus_caddy_grafana_admin_password: "{{ hostvars[ansible_play_hosts_all[0]].townhaus_caddy_grafana_admin_password_shared }}"
       no_log: true
+
+    - name: Require a Groovenet usage DB password reference
+      ansible.builtin.assert:
+        that:
+          - townhaus_caddy_groovenet_usage_db_password_ref is defined
+          - townhaus_caddy_groovenet_usage_db_password_ref | length > 0
+          - townhaus_caddy_groovenet_usage_db_password_ref != "op://Vault/Item/field"
+        fail_msg: >-
+          Define townhaus_caddy_groovenet_usage_db_password_ref as a 1Password secret reference,
+          for example op://Homelab/groovenet/GRAFANA_DB_PASSWORD.
+
+    - name: Resolve Groovenet usage DB password from 1Password CLI
+      ansible.builtin.command:
+        argv:
+          - op
+          - read
+          - "{{ townhaus_caddy_groovenet_usage_db_password_ref }}"
+      delegate_to: localhost
+      vars:
+        ansible_python_interpreter: "{{ ansible_playbook_python }}"
+      when: inventory_hostname == ansible_play_hosts_all[0]
+      register: townhaus_caddy_groovenet_usage_db_password_result
+      changed_when: false
+      failed_when: false
+      no_log: true
+
+    - name: Require successful Groovenet usage DB password resolution
+      ansible.builtin.assert:
+        that:
+          - hostvars[ansible_play_hosts_all[0]].townhaus_caddy_groovenet_usage_db_password_result.rc == 0
+          - hostvars[ansible_play_hosts_all[0]].townhaus_caddy_groovenet_usage_db_password_result.stdout | length > 0
+        fail_msg: >-
+          Failed to resolve townhaus_caddy_groovenet_usage_db_password_ref with `op read`
+          on the control machine. Verify that 1Password CLI is signed in
+          (`op whoami`) and that the secret reference works locally:
+          `op read "{{ townhaus_caddy_groovenet_usage_db_password_ref }}"`.
+
+    - name: Store resolved Groovenet usage DB password on first host
+      ansible.builtin.set_fact:
+        townhaus_caddy_groovenet_usage_db_password_shared: "{{ townhaus_caddy_groovenet_usage_db_password_result.stdout }}"
+      when: inventory_hostname == ansible_play_hosts_all[0]
+      no_log: true
+
+    - name: Store resolved Groovenet usage DB password
+      ansible.builtin.set_fact:
+        townhaus_caddy_groovenet_usage_db_password: "{{ hostvars[ansible_play_hosts_all[0]].townhaus_caddy_groovenet_usage_db_password_shared }}"
+      no_log: true
   tasks:
     - name: Ensure app directory exists
       ansible.builtin.file:
