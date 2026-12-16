@@ -109,6 +109,16 @@
       [Unit]
       Wants=network-online.target
       After=network-online.target
+
+      [Service]
+      # network-online.target can be reached before DHCP assigns the LAN
+      # address; upsd then keeps running on localhost only. Wait for the
+      # address itself, and retry if it never shows up.
+      ExecStartPre=/usr/bin/timeout {{ nut_server_address_wait_timeout }} /bin/sh -c \
+        'until /usr/sbin/ip -4 -o addr show | grep -qF " inet {{ nut_server_listen_address }}/"; \
+        do sleep 1; done'
+      Restart=on-failure
+      RestartSec=10
   notify:
     - Reload systemd for NUT
     - Restart NUT server

@@ -11,7 +11,11 @@ This is a telemetry-only setup: `nut-monitor.service` is stopped, disabled and
 masked. It does not configure automatic shutdown or UPS power-off commands.
 The role owns `nut.conf`, `ups.conf` and `upsd.conf`, backing up replaced files.
 Defaults can be overridden in host/group variables. The listen address must
-already be assigned to the host.
+already be assigned to the host. At boot, a `nut-server` systemd drop-in waits
+up to `nut_server_address_wait_timeout` seconds (default 90) for that address
+before starting upsd, and retries on failure. Without this, upsd could start
+before DHCP finished and listen on localhost only, leaving Home Assistant
+with "connection refused".
 
 From the repository root, preview and deploy:
 
