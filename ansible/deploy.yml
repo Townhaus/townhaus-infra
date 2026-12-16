@@ -116,7 +116,7 @@
           - townhaus_caddy_groovenet_usage_db_password_ref != "op://Vault/Item/field"
         fail_msg: >-
           Define townhaus_caddy_groovenet_usage_db_password_ref as a 1Password secret reference,
-          for example op://Homelab/groovenet/GRAFANA_USAGE_DB_PASSWORD.
+          for example op://Homelab/groovenet/GRAFANA_DB_PASSWORD.
 
     - name: Resolve Groovenet usage DB password from 1Password CLI
       ansible.builtin.command:

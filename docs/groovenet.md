@@ -154,7 +154,7 @@ two usage tables only. Setup:
 2. Store that password in 1Password and set
    `townhaus_caddy_groovenet_usage_db_password_ref` in the untracked
    `ansible/group_vars/townhaus_caddy/main.yml` (the example file shows the
-   default `op://Homelab/groovenet/GRAFANA_USAGE_DB_PASSWORD`).
+   default `op://Homelab/groovenet/GRAFANA_DB_PASSWORD`).
 3. Deploy with `just deploy-beelink`. If you added a PostgreSQL datasource by
    hand in the Grafana UI, delete it first so the provisioned one does not clash.
 4. Open **Dashboards → Groovenet**. If `groovenet_db` does not resolve, check

@@ -17,7 +17,7 @@ townhaus_caddy_immich_db_password_ref: op://Vault/Item/field
 townhaus_caddy_grafana_admin_password_ref: op://Homelab/Grafana/password
 
 # Required: password of the read-only grafana_usage role in Groovenet's Postgres.
-townhaus_caddy_groovenet_usage_db_password_ref: op://Homelab/groovenet/GRAFANA_USAGE_DB_PASSWORD
+townhaus_caddy_groovenet_usage_db_password_ref: op://Homelab/groovenet/GRAFANA_DB_PASSWORD
 
 nfs_music_path: /srv/music
 nfs_allowed_networks:
