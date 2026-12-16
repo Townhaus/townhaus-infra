@@ -41,7 +41,30 @@ audio:
     - speech
     - yell
 
-# Frigate requires a cameras section; starter camera is disabled by default.
+# Replace the example address with the Mac's LAN address or a hostname Frigate can resolve.
+genai:
+  mac_ollama:
+    provider: ollama
+    base_url: http://ollama.example.invalid:11434
+    model: qwen3-vl:8b-instruct
+    roles:
+      - descriptions
+    provider_options:
+      # Frigate uses this smaller budget to select fewer recording frames.
+      options:
+        num_ctx: 6000
+    runtime_options:
+      # Ollama uses this context when processing the selected frames.
+      options:
+        num_ctx: 8192
+        temperature: 0.2
+        num_predict: 650
+
+# Replace the example email when setting up Frigate web push.
+notifications:
+  enabled: true
+  email: frigate@example.invalid
+
 cameras:
   front_doorbell:
     enabled: true
@@ -61,6 +84,36 @@ cameras:
     live:
       streams:
         Stream 1: front_doorbell
+    notifications:
+      enabled: true
+    # Zone coordinates depend on the camera angle.
+    zones:
+      driveway:
+        coordinates: '0.002,0.72,0.363,0.593,0.395,0.588,0.395,0.441,0.901,0.451,0.906,0.487,0.997,0.475,0.997,0.984,0.003,0.988'
+        loitering_time: 0
+        friendly_name: Driveway
+      front_porch:
+        friendly_name: Front Porch
+        coordinates: '0,0.748,0.36,0.884,0.542,0.892,0.73,0.868,0.905,0.798,0.91,0.988,0,1'
+        objects:
+          - person
+        inertia: 2
+    review:
+      alerts:
+        enabled: true
+        labels:
+          - person
+        required_zones:
+          - front_porch
+      detections:
+        required_zones:
+          - driveway
+          - front_porch
+      genai:
+        enabled: true
+        alerts: true
+        detections: false
+        image_source: recordings
     semantic_search:
       triggers:
         person_seen:
@@ -72,6 +125,8 @@ cameras:
           friendly_name: Person seen
   oficina:
     enabled: true
+    notifications:
+      enabled: false
     ffmpeg:
       inputs:
         - path: rtsp://127.0.0.1:8554/oficina_sub
