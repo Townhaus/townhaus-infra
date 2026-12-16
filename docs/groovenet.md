@@ -126,3 +126,37 @@ ssh aswitch.local 'ls ~/aswitch/groovenet-spool/rejected 2>/dev/null'
 Persistent spool growth means the endpoint, TLS trust, or server response needs
 attention. Windows in `rejected/` are kept, not deleted. Clear them by hand once
 inspected, or move them back into `groovenet-spool/` to replay them.
+
+## Usage dashboards in Grafana
+
+Grafana provisions two Groovenet dashboards (outbound API calls and AI spend)
+in a **Groovenet** folder: one from Loki for recent detail, one from Groovenet's
+Postgres for months of history. The JSON is copied from the Groovenet
+repository's `docs/observability/grafana/`; refresh it from there when those
+files change. The Postgres panels fill in only once the Groovenet release with
+the usage rollup fix (groovenet#1532) is deployed.
+
+Grafana joins the shared Groovenet Docker network so it can reach `groovenet_db`,
+and connects as the read-only `grafana_usage` role, which can select from the
+two usage tables only. Setup:
+
+1. Create the role as the database owner (no TTY on this host, so pipe SQL in):
+
+   ```bash
+   ssh beelink 'docker exec -i groovenet_db psql -U djplaylist -d djplaylist -v ON_ERROR_STOP=1' <<'SQL'
+   CREATE ROLE grafana_usage LOGIN PASSWORD 'the-password';
+   GRANT CONNECT ON DATABASE djplaylist TO grafana_usage;
+   GRANT USAGE ON SCHEMA public TO grafana_usage;
+   GRANT SELECT ON api_usage_hourly, api_usage_daily TO grafana_usage;
+   SQL
+   ```
+
+2. Store that password in 1Password and set
+   `townhaus_caddy_groovenet_usage_db_password_ref` in the untracked
+   `ansible/group_vars/townhaus_caddy/main.yml` (the example file shows the
+   default `op://Homelab/groovenet/GRAFANA_USAGE_DB_PASSWORD`).
+3. Deploy with `just deploy-beelink`. If you added a PostgreSQL datasource by
+   hand in the Grafana UI, delete it first so the provisioned one does not clash.
+4. Open **Dashboards → Groovenet**. If `groovenet_db` does not resolve, check
+   that `GROOVENET_DOCKER_NETWORK` names the network Groovenet's compose created
+   (`docker network ls`).

@@ -1,0 +1,18 @@
+apiVersion: 1
+
+# Read-only role for the usage dashboards (groovenet docs/configuration/usage-metrics.md).
+# groovenet_db resolves because Grafana joins the shared groovenet network.
+datasources:
+  - name: Groovenet Postgres
+    uid: groovenet-postgres
+    type: grafana-postgresql-datasource
+    access: proxy
+    url: groovenet_db:5432
+    user: grafana_usage
+    editable: false
+    jsonData:
+      database: djplaylist
+      sslmode: disable
+      postgresVersion: 1500
+    secureJsonData:
+      password: $GROOVENET_USAGE_DB_PASSWORD

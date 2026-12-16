@@ -108,9 +108,14 @@ services:
       GF_SECURITY_ADMIN_USER: admin
       GF_SECURITY_ADMIN_PASSWORD: ${GRAFANA_ADMIN_PASSWORD:?Set GRAFANA_ADMIN_PASSWORD in .env}
       GF_USERS_ALLOW_SIGN_UP: "false"
+      GROOVENET_USAGE_DB_PASSWORD: ${GROOVENET_USAGE_DB_PASSWORD:?Set GROOVENET_USAGE_DB_PASSWORD in .env}
+    networks:
+      - default
+      - groovenet
     volumes:
       - grafana_data:/var/lib/grafana
       - ./services/observability/grafana/provisioning:/etc/grafana/provisioning:ro
+      - ./services/observability/grafana/dashboards/groovenet:/var/lib/grafana/dashboards/groovenet:ro
     depends_on:
       - loki
     logging:
