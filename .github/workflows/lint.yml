@@ -104,8 +104,12 @@ jobs:
 
       - name: Validate Caddy configuration
         run: |
+          # Caddy is built locally (services/caddy), so build it rather than pull.
+          docker compose -f docker-compose.yml build caddy
           caddy_image="$(docker compose -f docker-compose.yml config --format json | jq -r '.services.caddy.image')"
-          docker run --rm --volume "$GITHUB_WORKSPACE/Caddyfile:/etc/caddy/Caddyfile:ro" "$caddy_image" \
+          # The Cloudflare DNS module rejects a malformed token, so use a well-formed placeholder.
+          docker run --rm -e CLOUDFLARE_API_TOKEN=ciplaceholderciplaceholderciplaceholder \
+            --volume "$GITHUB_WORKSPACE/Caddyfile:/etc/caddy/Caddyfile:ro" "$caddy_image" \
             caddy validate --config /etc/caddy/Caddyfile --adapter caddyfile
 
       - name: Check local Markdown links
