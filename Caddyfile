@@ -77,7 +77,10 @@ groovenet, groovenet.home.arpa {
 
 # Groovenet for the iOS app: https://groovenet.saegey.com
 # Cloudflare holds a DNS-only A record pointing at beelink's Tailscale address,
-# so the name is public but only tailnet clients can connect. The iOS
+# so the name is public but only tailnet clients can connect. There is no
+# remote_ip guard: phones arriving through the router reached Caddy with an
+# address outside the LAN and Tailscale ranges and got a 403, and the app
+# requires a household token or passphrase anyway. The iOS
 # lock-screen extension is kept off the local network, so it needs a
 # non-LAN name like this one (groovenet#1542), and a publicly trusted
 # certificate means no Caddy root CA on the phone. Let's Encrypt issues it
@@ -87,8 +90,6 @@ groovenet.saegey.com {
 		dns cloudflare {env.CLOUDFLARE_API_TOKEN}
 	}
 	import defaults
-	@outside not remote_ip 192.168.2.0/24 100.64.0.0/10
-	respond @outside 403
 	reverse_proxy http://{$GROOVENET_UPSTREAM_HOST:webapp}:3000
 }
 

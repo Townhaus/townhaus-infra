@@ -11,8 +11,8 @@ The iOS app pairs with `https://groovenet.saegey.com`, not `groovenet.home.arpa`
 iOS keeps the app's lock-screen extension off the local network (groovenet#1542),
 so the server needs a non-LAN name. The name is public, but Cloudflare points it
 at beelink's Tailscale address (`100.117.118.15`), so only tailnet devices can
-connect. Caddy also answers with 403 to anything outside the LAN and Tailscale
-ranges. The certificate comes from Let's Encrypt, so the phone needs no Caddy root CA.
+connect. Groovenet's own token or passphrase protects it; Caddy adds no IP
+filter. The certificate comes from Let's Encrypt, so the phone needs no Caddy root CA.
 
 Caddy gets that certificate through a Cloudflare DNS-01 challenge, using the
 custom image in `services/caddy/` (stock Caddy plus `caddy-dns/cloudflare`).
