@@ -162,7 +162,7 @@
           - townhaus_caddy_cloudflare_api_token_ref != "op://Vault/Item/field"
         fail_msg: >-
           Define townhaus_caddy_cloudflare_api_token_ref as a 1Password secret reference,
-          for example op://Homelab/Cloudflare Caddy DNS/credential. Caddy cannot start
+          for example op://Homelab/groovenet/CLOUDFLARE_API. Caddy cannot start
           without it, which would take every site down.
 
     - name: Resolve Cloudflare DNS token from 1Password CLI

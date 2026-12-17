@@ -23,7 +23,7 @@ One-time setup:
 1. In Cloudflare, create an API token with **Zone → DNS → Edit** on the
    `saegey.com` zone only. Store it in 1Password at the reference set in
    `townhaus_caddy_cloudflare_api_token_ref` (default
-   `op://Homelab/Cloudflare Caddy DNS/credential`), and add that variable plus
+   `op://Homelab/groovenet/CLOUDFLARE_API`), and add that variable plus
    `CLOUDFLARE_API_TOKEN` in `townhaus_caddy_env` to your local
    `ansible/group_vars/townhaus_caddy/main.yml` (see `main.yml.example`).
 2. Add a DNS record in the `saegey.com` zone: type `A`, name `groovenet`,

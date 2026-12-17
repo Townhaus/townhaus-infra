@@ -21,7 +21,7 @@ townhaus_caddy_groovenet_usage_db_password_ref: op://Homelab/groovenet/GRAFANA_D
 
 # Required: Cloudflare API token with Zone:DNS:Edit on saegey.com only, for
 # Caddy's DNS-01 certificates (groovenet.saegey.com).
-townhaus_caddy_cloudflare_api_token_ref: op://Homelab/Cloudflare Caddy DNS/credential
+townhaus_caddy_cloudflare_api_token_ref: op://Homelab/groovenet/CLOUDFLARE_API
 
 nfs_music_path: /srv/music
 nfs_allowed_networks:
