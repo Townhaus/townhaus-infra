@@ -5,6 +5,39 @@ GrooveNET runs as its own Compose stack on beelink at
 reverse-proxies `https://groovenet`; the root Compose stack does not manage its
 containers.
 
+## iOS app hostname: groovenet.saegey.com
+
+The iOS app pairs with `https://groovenet.saegey.com`, not `groovenet.home.arpa`.
+iOS keeps the app's lock-screen extension off the local network (groovenet#1542),
+so the server needs a non-LAN name. The name is public, but Cloudflare points it
+at beelink's Tailscale address (`100.117.118.15`), so only tailnet devices can
+connect. Caddy also answers with 403 to anything outside the LAN and Tailscale
+ranges. The certificate comes from Let's Encrypt, so the phone needs no Caddy root CA.
+
+Caddy gets that certificate through a Cloudflare DNS-01 challenge, using the
+custom image in `services/caddy/` (stock Caddy plus `caddy-dns/cloudflare`).
+The token is resolved from 1Password on every `just deploy-stack`.
+
+One-time setup:
+
+1. In Cloudflare, create an API token with **Zone → DNS → Edit** on the
+   `saegey.com` zone only. Store it in 1Password at the reference set in
+   `townhaus_caddy_cloudflare_api_token_ref` (default
+   `op://Homelab/groovenet/CLOUDFLARE_API`), and add that variable plus
+   `CLOUDFLARE_API_TOKEN` in `townhaus_caddy_env` to your local
+   `ansible/group_vars/townhaus_caddy/main.yml` (see `main.yml.example`).
+2. Add a DNS record in the `saegey.com` zone: type `A`, name `groovenet`,
+   content `100.117.118.15`, proxy status **DNS only**. A proxied record cannot
+   reach a Tailscale address.
+3. Run `just deploy-stack`. Caddy builds the image on beelink, then requests
+   the certificate. Check with
+   `docker logs caddy 2>&1 | grep groovenet.saegey.com`.
+4. On a tailnet device, open `https://groovenet.saegey.com`, then create the
+   pairing QR under **Settings → API tokens**. The QR carries the page's own
+   address, so the phone pairs with this hostname.
+
+If beelink's Tailscale address changes, update the A record.
+
 ## Deploy a release
 
 Deploy from the **Groovenet repository**, using its `just deploy` or
