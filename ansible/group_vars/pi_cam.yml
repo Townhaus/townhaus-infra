@@ -5,6 +5,8 @@ tailscale_package_state: absent
 recording_archive_enabled: true
 recording_archive_destination: "{{ recording_archive_root }}/recordings/vinyl/pi-cam"
 
+audio_activity_restart_max_delay: 1min
+
 # Keep the DSP installation and presets available, but play directly to the ZD3.
 camilladsp_enabled: false
 

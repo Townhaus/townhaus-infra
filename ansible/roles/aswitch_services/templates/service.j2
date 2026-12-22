@@ -18,6 +18,10 @@ EnvironmentFile=-{{ aswitch_app_dir }}/.live-audio.env
 ExecStart={{ aswitch_app_dir }}/.venv/bin/python {{ aswitch_app_dir }}/{{ item.script }}
 Restart=always
 RestartSec=3
+{% if item.name == 'audio_activity' and audio_activity_restart_max_delay is defined %}
+RestartSteps=5
+RestartMaxDelaySec={{ audio_activity_restart_max_delay }}
+{% endif %}
 
 [Install]
 WantedBy=multi-user.target
